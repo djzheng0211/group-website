@@ -1335,6 +1335,49 @@ h1 + .lede { margin: 0 0 2rem; }
   border-radius: var(--radius);
 }
 
+/* Everyone but the PI: three cards per row, photo on top at the PI's size */
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+}
+
+.people-grid .person { flex-direction: column; gap: 0.9rem; }
+
+.people-grid .person + .person {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.people-grid .avatar {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  font-size: 3.5rem;
+}
+
+.people-grid .person-media { align-items: flex-start; width: 100%; }
+
+/* Tighter line spacing inside the cards */
+.people-grid .cv-block { margin-top: 0.75rem; }
+.people-grid .cv-block h3 { margin-bottom: 0.35rem; }
+.people-grid .cv-list { gap: 0.4rem; }
+.people-grid .cv-list > li,
+.people-grid .bio p { line-height: 1.35; }
+.people-grid .bio p { margin-top: 0.6rem; }
+
+@media (max-width: 900px) {
+  .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .people-grid { grid-template-columns: minmax(0, 1fr); }
+  .people-grid .avatar { max-width: 220px; }
+}
+
 .person-media {
   flex: none;
   display: flex;
