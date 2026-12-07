@@ -26,14 +26,13 @@ type Fellowship = { name: string; institution?: string; years?: string | number 
 const asFellowship = (f: string | Fellowship): Fellowship =>
   typeof f === 'string' ? { name: f } : f;
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+// First and last initials, skipping nicknames in parentheses, so
+// "Yu-Lin (Weber) Lin" becomes "YL".
+const initials = (name: string) => {
+  const parts = name.split(/\s+/).filter((part) => part && !part.startsWith('('));
+  const picked = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts;
+  return picked.map((part) => part[0]).join('').toUpperCase();
+};
 
 const all = await getCollection('people');
 
