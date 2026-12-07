@@ -111,13 +111,15 @@ const groups = sections
                   <h3>Education</h3>
                   <ul class="cv-list">
                     {data.education.map((e) => (
-                      <li>
+                      <li class:list={{ "cv-joined": !e.institution }}>
                         <span class="cv-primary">
                           {e.degree}{e.field && ` ${e.field}`}
                         </span>
-                        <span class="cv-secondary">
-                          {e.institution}{e.year && `, ${e.year}`}
-                        </span>
+                        {e.institution && (
+                          <span class="cv-secondary">
+                            {e.institution}{e.year && `, ${e.year}`}
+                          </span>
+                        )}
                         {e.advisor && <span class="cv-note">Advisors: {e.advisor}</span>}
                         {e.note && <span class="cv-note">{e.note}</span>}
                       </li>

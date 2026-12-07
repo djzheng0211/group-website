@@ -37,7 +37,8 @@ const people = defineCollection({
           z.object({
             degree: z.string(),
             field: z.string().optional(),
-            institution: z.string(),
+            // Leave off to group a degree with the next one at the same school.
+            institution: z.string().optional(),
             year: z.union([z.number().int(), z.string()]).optional(),
             advisor: z.string().optional(),
             note: z.string().optional(),
