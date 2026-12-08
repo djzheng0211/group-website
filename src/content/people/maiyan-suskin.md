@@ -1,5 +1,5 @@
 ---
-name: Maiyan (Chuck) Suskin
+name: Chuck Suskin
 role: phd
 position: Ph.D. Student
 photo: "/people/chuck-suskin.webp"
