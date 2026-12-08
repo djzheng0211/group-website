@@ -1361,6 +1361,26 @@ h1 + .lede { margin: 0 0 2rem; }
 
 .people-grid .person-media { align-items: flex-start; width: 100%; }
 
+/* Share photo, background, and research rows across neighboring cards. */
+@supports (grid-template-rows: subgrid) {
+  .people-grid .person {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .people-grid .person-media { padding-bottom: 0.9rem; }
+
+  .people-grid .person-details {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+  }
+}
+
 /* Tighter line spacing inside the cards */
 .people-grid .cv-block { margin-top: 0.75rem; }
 .people-grid .cv-block h3 { margin-bottom: 0.35rem; }

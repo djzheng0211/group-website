@@ -34,6 +34,9 @@ const initials = (name: string) => {
   return picked.map((part) => part[0]).join('').toUpperCase();
 };
 
+const lastName = (name: string) =>
+  name.replace(/\([^)]*\)/g, '').trim().split(/\s+/).at(-1) ?? '';
+
 const all = await getCollection('people');
 
 // Render each person's markdown body so bios appear alongside their details.
@@ -48,7 +51,7 @@ const groups = sections
       .filter((p) => s.roles.includes(p.data.role))
       .sort(
         (a, b) =>
-          (a.data.order ?? 99) - (b.data.order ?? 99) ||
+          lastName(a.data.name).localeCompare(lastName(b.data.name)) ||
           a.data.name.localeCompare(b.data.name),
       ),
   }))
@@ -91,87 +94,91 @@ const groups = sections
               )}
             </div>
             <div class="person-details">
-              <div class="person-name">{data.name}</div>
-              {data.position && <div class="person-position">{data.position}</div>}
-              {data.department && <div class="person-dept">{data.department}</div>}
-              {data.email && (
-                <div><a href={`mailto:${data.email}`}>{data.email}</a></div>
-              )}
-              {data.links && (data.links.website || data.links.github || data.links.orcid
-                || (data.links.googleScholar && data.role !== 'PI')) && (
-                <p class="person-links">
-                  {data.links.website && <a href={data.links.website}>website</a>}
-                  {data.links.googleScholar && data.role !== 'PI' && <a href={data.links.googleScholar}>scholar</a>}
-                  {data.links.github && <a href={data.links.github}>github</a>}
-                  {data.links.orcid && <a href={data.links.orcid}>orcid</a>}
-                </p>
-              )}
-              {data.education && data.education.length > 0 && (
-                <div class="cv-block">
-                  <h3>Education</h3>
-                  <ul class="cv-list">
-                    {data.education.map((e) => (
-                      <li class:list={{ "cv-joined": !e.institution }}>
-                        <span class="cv-primary">
-                          {e.degree}{e.field && ` ${e.field}`}
-                        </span>
-                        {e.institution && (
-                          <span class="cv-secondary">
-                            {e.institution}{e.year && `, ${e.year}`}
+              <div class="person-overview">
+                <div class="person-name">{data.name}</div>
+                {data.position && <div class="person-position">{data.position}</div>}
+                {data.department && <div class="person-dept">{data.department}</div>}
+                {data.email && (
+                  <div><a href={`mailto:${data.email}`}>{data.email}</a></div>
+                )}
+                {data.links && (data.links.website || data.links.github || data.links.orcid
+                  || (data.links.googleScholar && data.role !== 'PI')) && (
+                  <p class="person-links">
+                    {data.links.website && <a href={data.links.website}>website</a>}
+                    {data.links.googleScholar && data.role !== 'PI' && <a href={data.links.googleScholar}>scholar</a>}
+                    {data.links.github && <a href={data.links.github}>github</a>}
+                    {data.links.orcid && <a href={data.links.orcid}>orcid</a>}
+                  </p>
+                )}
+                {data.education && data.education.length > 0 && (
+                  <div class="cv-block">
+                    <h3>Education</h3>
+                    <ul class="cv-list">
+                      {data.education.map((e) => (
+                        <li class:list={{ "cv-joined": !e.institution }}>
+                          <span class="cv-primary">
+                            {e.degree}{e.field && ` ${e.field}`}
                           </span>
-                        )}
-                        {e.advisor && <span class="cv-note">Advisors: {e.advisor}</span>}
-                        {e.note && <span class="cv-note">{e.note}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div class="bio"><Content /></div>
-              {data.appointments && data.appointments.length > 0 && (
-                <div class="cv-block">
-                  <h3>Prior Positions</h3>
-                  <ul class="cv-list">
-                    {data.appointments.map((a) => (
-                      <li>
-                        <span class="cv-primary">{a.role}</span>
-                        <span class="cv-secondary">
-                          {a.institution}{a.years && `, ${a.years}`}
-                        </span>
-                        {a.note && <span class="cv-note">{a.note}</span>}
-                        {a.fellowships && a.fellowships.length > 0 && (
-                          <ul class="cv-fellowships">
-                            {a.fellowships.map((raw) => {
-                              const f = asFellowship(raw);
-                              const detail = [f.institution, f.years].filter(Boolean).join(', ');
-                              return (
-                                <li>{f.name}{detail && `, ${detail}`}</li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {data.fellowships && data.fellowships.length > 0 && (
-                <div class="cv-block">
-                  <h3>Fellowships &amp; honors</h3>
-                  <ul class="cv-list">
-                    {data.fellowships.map((raw) => {
-                      const f = asFellowship(raw);
-                      const detail = [f.institution, f.years].filter(Boolean).join(', ');
-                      return (
-                        <li>
-                          <span class="cv-primary">{f.name}</span>
-                          {detail && <span class="cv-secondary">{detail}</span>}
+                          {e.institution && (
+                            <span class="cv-secondary">
+                              {e.institution}{e.year && `, ${e.year}`}
+                            </span>
+                          )}
+                          {e.advisor && <span class="cv-note">Advisors: {e.advisor}</span>}
+                          {e.note && <span class="cv-note">{e.note}</span>}
                         </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+              <div class="person-more">
+                <div class="bio"><Content /></div>
+                {data.appointments && data.appointments.length > 0 && (
+                  <div class="cv-block">
+                    <h3>Prior Positions</h3>
+                    <ul class="cv-list">
+                      {data.appointments.map((a) => (
+                        <li>
+                          <span class="cv-primary">{a.role}</span>
+                          <span class="cv-secondary">
+                            {a.institution}{a.years && `, ${a.years}`}
+                          </span>
+                          {a.note && <span class="cv-note">{a.note}</span>}
+                          {a.fellowships && a.fellowships.length > 0 && (
+                            <ul class="cv-fellowships">
+                              {a.fellowships.map((raw) => {
+                                const f = asFellowship(raw);
+                                const detail = [f.institution, f.years].filter(Boolean).join(', ');
+                                return (
+                                  <li>{f.name}{detail && `, ${detail}`}</li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {data.fellowships && data.fellowships.length > 0 && (
+                  <div class="cv-block">
+                    <h3>Fellowships &amp; honors</h3>
+                    <ul class="cv-list">
+                      {data.fellowships.map((raw) => {
+                        const f = asFellowship(raw);
+                        const detail = [f.institution, f.years].filter(Boolean).join(', ');
+                        return (
+                          <li>
+                            <span class="cv-primary">{f.name}</span>
+                            {detail && <span class="cv-secondary">{detail}</span>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </div>
             </div>
           </li>
         ))}
